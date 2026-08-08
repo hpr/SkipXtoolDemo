@@ -7,8 +7,15 @@ Android APK and an iOS IPA entirely on Linux.
 
 | Artifact | Path | Size | Status |
 |---|---|---|---|
-| APK (debug-signed, installable) | `skip-hello/.build/Android/app/outputs/apk/debug/app-debug.apk` | 223 MB | verified (apksigner: Android Debug cert; contains arm64 Swift .so libs) |
+| APK (debug-signed, installable) | `skip-hello/.build/Android/app/outputs/apk/debug/app-debug.apk` | ~495 MB (all ABIs) | **verified running on a physical arm64 phone** (installed via `pm install`, Swift runtime logs confirmed in logcat) |
 | IPA (unsigned) | `ios-app/xtool/HelloApp.ipa` | 0.7 MB | valid structure; arm64 Mach-O executable |
+
+## One-command build
+
+`./build.sh` builds both artifacts (idempotent, incremental; `--clean`,
+`--skip-apk`, `--skip-ipa` flags). It automates every workaround below,
+including regenerating poisoned skipstone outputs and patching the generated
+Gradle files.
 
 ## What was built
 
@@ -68,6 +75,13 @@ cd ios-app && SKIP_ZERO=1 xtool dev build --ipa
    `xtool.yml` with the shared bundle id (`org.skipxdemo.hello`). Resources
    (Localizable.xcstrings, Module.xcassets) pass through as a resource bundle;
    no asset catalog compilation needed for this prototype.
+8. **Generated Gradle defaults to the host ABI.** skipstone emits
+   `--arch automatic` for the Swift Android build, which resolves to the
+   *host* arch (x86_64) when no adb device is attached. The resulting APK
+   installs on arm64 phones but crashes at launch with
+   `UnsatisfiedLinkError` (no `lib/arm64-v8a/lib*.so` packaged). Fix: patch
+   the generated `Hello/build.gradle.kts` to `--arch all` (done by
+   `build.sh`).
 
 ## Signing
 

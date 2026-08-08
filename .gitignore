@@ -1,0 +1,13 @@
+.build/
+.gradle/
+build/
+xtool/
+*.ipa
+*.apk
+*.xip
+*.tar.gz
+DerivedData/
+.idea/
+*.iml
+local.properties
+.DS_Store

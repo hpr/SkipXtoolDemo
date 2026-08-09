@@ -8,7 +8,7 @@ Android APK and an iOS IPA entirely on Linux.
 | Artifact | Path | Size | Status |
 |---|---|---|---|
 | APK (debug-signed, installable) | `skip-hello/.build/Android/app/outputs/apk/debug/app-debug.apk` | ~495 MB (all ABIs) | **verified running on a physical arm64 phone** (installed via `pm install`, Swift runtime logs confirmed in logcat) |
-| IPA (unsigned) | `ios-app/xtool/HelloApp.ipa` | 0.7 MB | valid structure; arm64 Mach-O executable |
+| IPA (unsigned) | `ios/xtool/HelloApp.ipa` | 0.7 MB | valid structure; arm64 Mach-O executable |
 
 ## One-command build
 
@@ -21,7 +21,7 @@ Gradle files.
 
 - `skip-hello/` — `skip init --native-app` (Skip Fuse) project; single SwiftUI
   codebase in `Sources/Hello/` (TabView, list, settings, platform heart view).
-- `ios-app/` — thin xtool wrapper package (handoff fallback #5) that depends on
+- `ios/` — thin xtool wrapper package (handoff fallback #5) that depends on
   `skip-hello` as a local SwiftPM package and symlinks the app entry point from
   `skip-hello/Darwin/Sources/Main.swift`.
 
@@ -32,7 +32,7 @@ Gradle files.
 cd skip-hello/Android && gradle assembleDebug
 
 # iOS IPA
-cd ios-app && SKIP_ZERO=1 xtool dev build --ipa
+cd ios && SKIP_ZERO=1 xtool dev build --ipa
 ```
 
 ## Deviations from documented workflows (the integration seams)
@@ -61,7 +61,7 @@ cd ios-app && SKIP_ZERO=1 xtool dev build --ipa
    instead. iOS side uses xtool's default icon.
 5. **iOS entry point lives in the Xcode project, not the SwiftPM package.**
    xtool requires the `@main` App inside the package it builds, hence the
-   `ios-app/` wrapper. Gotcha: the symlinked file cannot be named `Main.swift`
+   `ios/` wrapper. Gotcha: the symlinked file cannot be named `Main.swift`
    — SwiftPM then treats the target as executable and xtool rejects it
    ("library product should not contain executable targets"). Renamed to
    `AppMain.swift`.

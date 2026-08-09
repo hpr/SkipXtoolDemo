@@ -11,7 +11,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 PKG="$ROOT/skip-hello"
-IOS="$ROOT/ios-app"
+IOS="$ROOT/ios"
 
 CLEAN=0; SKIP_APK=0; SKIP_IPA=0
 for arg in "$@"; do

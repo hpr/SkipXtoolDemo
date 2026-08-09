@@ -11,7 +11,6 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 PKG="$ROOT/skip-hello"
-IOS="$ROOT/ios"
 
 CLEAN=0; SKIP_APK=0; SKIP_IPA=0
 for arg in "$@"; do
@@ -24,7 +23,7 @@ for arg in "$@"; do
 done
 
 if [ "$CLEAN" = 1 ]; then
-    rm -rf "$PKG/.build" "$IOS/.build" "$IOS/xtool" "$ROOT/.build"
+    rm -rf "$PKG/.build" "$PKG/xtool"
 fi
 
 # --- Step 1: skipstone codegen -------------------------------------------
@@ -71,13 +70,15 @@ if [ "$SKIP_APK" = 0 ]; then
 fi
 
 # --- Step 4: iOS IPA -------------------------------------------------------
-IPA="$IOS/xtool/HelloApp.ipa"
+IPA="$PKG/xtool/Hello.ipa"
 if [ "$SKIP_IPA" = 0 ]; then
     echo "==> building iOS IPA"
     # SKIP_ZERO=1 strips all Skip deps/plugin from the iOS build so the
     # package is a plain SwiftUI package (and avoids xtool's duplicate
-    # libSwiftJNI.dylib packaging failure).
-    (cd "$IOS" && SKIP_ZERO=1 xtool dev build --ipa)
+    # libSwiftJNI.dylib packaging failure). xtool.yml lives in the package
+    # root and the @main entry is Sources/Hello/AppMain.swift, so no
+    # wrapper package is needed.
+    (cd "$PKG" && SKIP_ZERO=1 xtool dev build --ipa)
     echo "==> IPA: $IPA"
 fi
 
